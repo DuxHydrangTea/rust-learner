@@ -1,0 +1,93 @@
+---
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import Chip from '../components/Chip.astro';
+import { catalog } from '../lib/catalog';
+import { number } from '../lib/course.mjs';
+const { chapters, lessons } = await catalog();
+const active = chapters.filter(c => c.lessons.length);
+---
+<Site title="Học Rust từ gốc" description="Giáo trình Rust bằng tiếng Việt, từ những bit đầu tiên đến lập trình hệ thống. Có ví dụ, bài tập và hướng dẫn tự kiểm tra.">
+  <div class="shell">
+    <section class="intro" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="rule"></span> GIÁO TRÌNH TIẾNG VIỆT</p>
+        <h1 id="hero-title">Học Rust <em>từ gốc.</em></h1>
+        <p class="lead">Bắt đầu bằng cách máy tính cộng hai số. Từng bước hiểu bộ nhớ, làm chủ Rust và viết công cụ của riêng bạn.</p>
+        <div class="start-row">
+          <a class="button" data-start href={lessons[0]?.href ?? '#lo-trinh'}><span>Bắt đầu học</span><Icon name="right" size={19}/></a>
+          <div class="stats"><span><Icon name="stack" size={17}/>{active.length} chương</span><span><Icon name="book" size={18}/>{lessons.length} bài</span></div>
+        </div>
+      </div>
+      <Chip />
+    </section>
+    <section id="lo-trinh" class="roadmap" aria-labelledby="roadmap-title">
+      <div class="road-heading">
+        <h2 id="roadmap-title">Lộ trình học</h2>
+        <div class="meter">
+          <div><span>Tiến độ của bạn</span><strong data-total>0 / {lessons.length} bài</strong></div>
+          <progress value="0" max={Math.max(lessons.length,1)} aria-label="Tiến độ của bạn"></progress>
+        </div>
+      </div>
+      <div class="road-layout">
+        <aside class="chapters">
+          <p class="eyebrow">MỤC LỤC</p>
+          <nav aria-label="Chuyển đến chương">
+            {active.map(c => <a href={c.href} data-jump={c.id}><span class="mono">{number(c.id)}</span>{c.title}</a>)}
+          </nav>
+        </aside>
+        <div class="units">
+          {active.map((c, index) => (
+            <details class="unit" id={'chuong-' + c.id} open={index===0}>
+              <summary>
+                <div>
+                  <div class="chapter-tag"><span class="eyebrow">CHƯƠNG {number(c.id)}</span><span class="unit-status">{c.lessons.length} bài</span></div>
+                  <h3>{c.title}</h3>
+                  <p>{c.description}</p>
+                </div>
+                <span class="unit-arrow"><Icon name="down"/></span>
+              </summary>
+              <ol>
+                {c.lessons.map(lesson => (
+                  <li><a class="lesson-link" href={lesson.href} data-lesson={lesson.id}>
+                    <span class="tick"><Icon name="check" size={13}/></span>
+                    <span class="mono">{lesson.index}</span>
+                    <strong>{lesson.data.title}</strong>
+                    <small>{lesson.minutes} phút</small>
+                    <Icon name="right" size={18}/>
+                  </a></li>
+                ))}
+              </ol>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+</Site>
+<script>
+  const openUnit = () => {
+    if (!/^#chuong-\d+$/.test(location.hash)) return;
+    const unit = document.getElementById(location.hash.slice(1)) as HTMLDetailsElement | null;
+    if (!unit) return;
+    unit.open = true;
+    unit.scrollIntoView({ block: 'start' });
+  };
+  openUnit();
+  window.addEventListener('hashchange', openUnit);
+  document.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (location.hash === link.hash) openUnit();
+    });
+  });
+  const units = [...document.querySelectorAll<HTMLElement>('.unit')];
+  const update = () => {
+    const current = units.find(unit => unit.getBoundingClientRect().bottom > 175) ?? units.at(-1);
+    document.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach(link => {
+      if (link.hash === '#' + current?.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  update();
+  window.addEventListener('scroll', update, {passive:true});
+</script>

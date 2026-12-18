@@ -1,0 +1,36 @@
+{
+  "name": "rust-learner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.16"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "npm run cf:types && astro check",
+    "cf:types": "wrangler types",
+    "db:generate": "node scripts/seed.mjs",
+    "db:migrate": "wrangler d1 migrations apply DB --local",
+    "db:seed": "npm run db:generate && wrangler d1 execute DB --local --file=scripts/seed.sql",
+    "db:local": "npm run db:migrate && npm run db:seed",
+    "test": "node --test tests/*.test.mjs scripts/seed.test.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "14.4.11",
+    "@fontsource-variable/lora": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "astro": "7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "^24",
+    "typescript": "~5.9.3",
+    "wrangler": "4.175.0",
+    "yaml": "^2.8.0"
+  }
+}

@@ -1,0 +1,99 @@
+---
+import { render } from 'astro:content';
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import { catalog } from '../../lib/catalog';
+import { number } from '../../lib/course.mjs';
+import type { Lesson } from '../../lib/catalog';
+
+export async function getStaticPaths() {
+  const { lessons } = await catalog();
+  return lessons.map(lesson => ({ params: { slug: lesson.id }, props: { lesson } }));
+}
+interface Props { lesson: Lesson }
+const { lesson } = Astro.props;
+const { chapters, lessons } = await catalog();
+const chapter = chapters.find(c => c.id === lesson.data.chapter)!;
+const position = lessons.findIndex(entry => entry.id === lesson.id);
+const previous = lessons[position-1];
+const next = lessons[position+1];
+const { Content, headings } = await render(lesson);
+const sections = headings.filter(h => h.depth === 2);
+---
+<Site title={lesson.data.title} description={lesson.data.description}>
+  <div class="shell reader">
+    <aside class="chapter-side">
+      <a class="backlink" href={chapter.href}><Icon name="left" size={17}/> Về lộ trình</a>
+      <nav aria-label="Các bài cùng chương">
+        <p class="eyebrow">CHƯƠNG {number(chapter.id)}</p>
+        <h2>{chapter.title}</h2>
+        {chapter.lessons.map(item => (
+          <a class="side-link" data-lesson={item.id} href={item.href} aria-current={item.id === lesson.id ? 'page' : undefined}>
+            <span class="tick"><Icon name="check" size={13}/></span> {item.data.title}
+          </a>
+        ))}
+      </nav>
+    </aside>
+    <article class="article">
+      <header class="article-title">
+        <div class="meta">
+          <a class="eyebrow" href={chapter.href}>BÀI {lesson.index}</a>
+          <span><Icon name="clock" size={16}/>{lesson.minutes} phút đọc</span>
+        </div>
+        <h1>{lesson.data.title}</h1>
+        <p class="lead">{lesson.data.description}</p>
+      </header>
+      {sections.length > 1 && <details class="mobile-toc"><summary>Nội dung bài</summary>
+        {sections.map(h => <a href={'#' + h.slug}>{h.text}</a>)}
+      </details>}
+      <div class="prose"><Content /></div>
+      <div class="finish">
+        <button class="button" data-finish={lesson.id} aria-pressed="false" disabled><Icon name="check"/><span>Đánh dấu đã học</span></button>
+        <p role="status" data-feedback>Đang tải tiến độ…</p>
+      </div>
+      <nav class="pager" aria-label="Chuyển bài">
+        {previous && <a href={previous.href}><span><Icon name="left" size={16}/> Bài trước</span><strong>{previous.data.title}</strong></a>}
+        <a href={next?.href ?? '/#lo-trinh'}><span>{next ? 'Bài tiếp theo' : 'Hoàn tất lộ trình'} <Icon name="right" size={16}/></span><strong>{next?.data.title ?? 'Xem lại các chương'}</strong></a>
+      </nav>
+    </article>
+    <aside class="outline">
+      {sections.length > 0 && <nav aria-label="Đề mục bài học">
+        <p class="eyebrow">TRONG BÀI NÀY</p>
+        {sections.map(h => <a href={'#'+h.slug}>{h.text}</a>)}
+      </nav>}
+    </aside>
+  </div>
+</Site>
+<script>
+  const headings = [...document.querySelectorAll<HTMLElement>('.prose h2')];
+  const links = document.querySelectorAll<HTMLAnchorElement>('.outline a');
+  const currentHeading = () => {
+    const current = headings.findLast(h => h.getBoundingClientRect().top < 180) ?? headings[0];
+    links.forEach(link => {
+      if (decodeURIComponent(link.hash) === '#' + current?.id) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  currentHeading();
+  window.addEventListener('scroll', currentHeading, {passive:true});
+
+  for (const pre of document.querySelectorAll('pre')) {
+    const panel = document.createElement('div');
+    panel.className = 'code-panel';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Sao chép';
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent || '');
+        button.textContent = 'Đã chép!';
+      } catch {
+        button.textContent = 'Hãy chọn mã và sao chép';
+      }
+      window.setTimeout(() => { button.textContent = 'Sao chép'; }, 2200);
+    });
+    pre.parentNode!.insertBefore(panel, pre);
+    panel.appendChild(button);
+    panel.appendChild(pre);
+  }
+</script>

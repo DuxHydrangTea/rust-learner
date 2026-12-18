@@ -1,0 +1,71 @@
+---
+import Site from '../layouts/Site.astro';
+import { catalog } from '../lib/catalog';
+const { lessons } = await catalog();
+const terms = [
+  ['Alignment', 'Yêu cầu căn chỉnh địa chỉ để đặt một kiểu dữ liệu trong bộ nhớ. Một struct có thể cần byte đệm giữa các trường hoặc ở cuối để đáp ứng quy tắc này.', '08.01'],
+  ['Arc', 'Con trỏ thông minh đếm tham chiếu một cách nguyên tử. Khi nhiều luồng cùng giữ Arc, chúng chia sẻ quyền sở hữu chứ chưa có quyền tự do sửa dữ liệu.', '07.03'],
+  ['Async / await', 'Hàm async trả về một Future. Tại điểm await, tác vụ có thể nhường quyền thực thi nếu kết quả chưa sẵn sàng. Điều này không tự sinh một luồng mới.', '07.05'],
+  ['Atomic', 'Thao tác nguyên tử như fetch_add làm cho việc đọc, cộng và ghi lại một bộ đếm diễn ra như một bước không thể bị chia cắt đối với các luồng khác.', '08.02'],
+  ['Bit và byte', 'Một bit có hai trạng thái. Một byte gồm tám bit, đủ biểu diễn 256 mẫu khác nhau. Mẫu 01000001 có thể là số 65 hoặc chữ A tùy cách đọc.', '01.02'],
+  ['Borrowing', 'Mượn một giá trị qua tham chiếu thay vì lấy quyền sở hữu. Ví dụ, một hàm nhận &str có thể đọc phần văn bản do nơi khác quản lý.', '03.04'],
+  ['Cargo', 'Công cụ quản lý dự án Rust. Lệnh cargo run dựng và chạy chương trình; cargo test chạy các kiểm thử.', '02.01'],
+  ['Channel', 'Kênh trao đổi thông điệp. Một bên gửi giá trị, một bên nhận. Kênh có giới hạn giúp bên gửi không tạo thêm một hàng đợi dài tùy ý.', '07.02'],
+  ['CLI', 'Giao diện dòng lệnh. Người dùng có thể truyền đường dẫn qua đối số, đọc kết quả từ stdout và kiểm tra mã thoát.', '06.04'],
+  ['Closure', 'Đoạn mã có thể gọi như hàm và có thể dùng biến ở môi trường xung quanh. Chẳng hạn, |x| x > nguong lấy ngưỡng từ bên ngoài.', '05.04'],
+  ['Copy', 'Trait cho phép một phép gán giữ lại cả giá trị nguồn lẫn đích bằng cách sao chép ngầm. u32 có Copy; String thì không.', '03.03'],
+  ['CPU', 'Bộ xử lý trung tâm. Một lõi CPU thực hiện các lệnh như lấy dữ liệu từ bộ nhớ, cộng các số trong thanh ghi và ghi kết quả.', '01.01'],
+  ['Địa chỉ', 'Con số dùng để định vị một vùng nhớ. Hai tiến trình có thể dùng cùng một địa chỉ ảo nhưng trỏ đến những vùng nhớ vật lý khác nhau.', '01.03'],
+  ['Endianness', 'Quy ước xếp byte của một số nhiều byte. Với 0x1234, dạng little-endian đặt 0x34 trước; dạng big-endian đặt 0x12 trước.', '03.01'],
+  ['Enum', 'Kiểu dữ liệu có nhiều biến thể, mỗi giá trị thuộc đúng một biến thể tại một thời điểm. Một lệnh match có thể tách từng trường hợp để xử lý.', '04.02'],
+  ['FFI', 'Giao diện trao đổi giữa chương trình viết bằng các ngôn ngữ khác nhau. Cả hai bên phải thống nhất cách truyền tham số, bố trí dữ liệu và ai quản lý bộ nhớ.', '08.03'],
+  ['Future', 'Một phép tính có thể chưa hoàn tất. Khi được hỏi qua poll, nó trả về Ready kèm kết quả hoặc Pending nếu cần chờ.', '07.04'],
+  ['Generic', 'Tham số kiểu cho phép viết cùng một thuật toán cho nhiều kiểu dữ liệu. Ràng buộc trait chỉ rõ kiểu nào có đủ khả năng để dùng thuật toán đó.', '05.01'],
+  ['Heap', 'Vùng cấp phát động. Ví dụ, một String có thể sở hữu vùng đệm trên heap; khi String bị hủy, vùng đệm do nó sở hữu được giải phóng.', '03.02'],
+  ['Iterator', 'Đối tượng tạo ra các phần tử lần lượt. Phương thức next trả về Some khi có phần tử và None khi không có phần tử tiếp theo.', '05.05'],
+  ['Lifetime', 'Quan hệ về phạm vi hợp lệ của tham chiếu. Nhãn lifetime diễn tả mối liên hệ giữa các lần mượn, không giúp dữ liệu sống lâu hơn.', '05.03'],
+  ['Move', 'Chuyển quyền sở hữu. Sau let b = a; với a là String, bạn dùng b thay vì a. Phần chữ trên heap không cần được chép lại.', '03.03'],
+  ['Mutex', 'Khóa loại trừ lẫn nhau. Chỉ một bên giữ được khóa tại một thời điểm, nhờ đó có thể bảo vệ một chuỗi thao tác cập nhật dữ liệu.', '07.03'],
+  ['Option', 'Kiểu mô tả sự có mặt hoặc vắng mặt của một giá trị. Ví dụ, lấy phần tử đầu tiên của một lát cắt rỗng cho ra None thay vì một con số giả.', '04.03'],
+  ['Ownership', 'Quy tắc xác định ai sở hữu một giá trị và chịu trách nhiệm giải phóng tài nguyên của nó. Chủ sở hữu có thể chuyển giá trị đi hoặc cho mượn.', '03.03'],
+  ['RAM', 'Bộ nhớ làm việc của máy tính. Dữ liệu đang xử lý có thể ở RAM, còn tệp muốn giữ lâu dài thường nằm trên thiết bị lưu trữ như SSD.', '01.03'],
+  ['Result', 'Kiểu biểu diễn thành công qua Ok hoặc thất bại qua Err. Khác với Option, nhánh lỗi mang thông tin cho biết tại sao phép toán thất bại.', '04.04'],
+  ['Slice', 'Một lát cắt nhìn vào dãy phần tử liên tiếp. Tham chiếu &[u8] mang thông tin nơi bắt đầu và số byte; &str còn yêu cầu văn bản UTF-8 hợp lệ.', '03.05'],
+  ['Stack', 'Ngăn xếp phục vụ các lời gọi hàm, thường chứa thông tin để quay về và một số biến cục bộ. Trình biên dịch có thể đặt một số giá trị vào thanh ghi.', '03.02'],
+  ['Struct', 'Kiểu gom các trường dữ liệu liên quan thành một giá trị. Một lượt học có thể chứa tên chủ đề và số phút với kiểu dữ liệu riêng cho từng trường.', '04.01'],
+  ['Thanh ghi', 'Ô lưu giá trị ngay trong lõi CPU. Chẳng hạn, một lệnh cộng có thể lấy hai toán hạng từ các thanh ghi rồi đặt kết quả vào một thanh ghi khác.', '01.01'],
+  ['Thread', 'Luồng thực thi của chương trình. Các luồng trong cùng một tiến trình chia sẻ không gian địa chỉ, nhưng mỗi luồng có ngăn xếp riêng.', '07.01'],
+  ['Trait', 'Hợp đồng hành vi mà một kiểu có thể triển khai. Ví dụ, kiểu hỗ trợ Display có thể được định dạng với cặp dấu ngoặc nhọn thông thường.', '05.02'],
+  ['Unsafe', 'Phạm vi cho phép một số thao tác cần người viết tự chứng minh điều kiện an toàn. Trình biên dịch vẫn kiểm tra phần lớn các quy tắc thông thường bên trong phạm vi này.', '08.03'],
+  ['UTF-8', 'Cách mã hóa một giá trị vô hướng Unicode bằng một đến bốn byte. Vì thế độ dài theo byte của một chuỗi tiếng Việt có thể khác số chữ bạn nhìn thấy.', '03.05'],
+].map(([name, definition, index]) => ({
+  name, definition, lesson: lessons.find(entry => entry.index === index),
+}));
+---
+<Site title="Thuật ngữ Rust" description="Tra cứu nhanh những khái niệm từ phần cứng đến lập trình bất đồng bộ trong Rust, kèm đường dẫn tới bài học tương ứng.">
+  <section class="shell glossary">
+    <p class="eyebrow">TRA CỨU NHANH</p>
+    <h1>Thuật ngữ Rust</h1>
+    <p class="lead">Gặp một từ lạ? Đọc giải thích ngắn rồi mở bài học để xem nó hoạt động ra sao.</p>
+    <input type="search" aria-label="Lọc thuật ngữ" placeholder="Lọc theo từ hoặc ý nghĩa, ví dụ: bộ nhớ" autocomplete="off" />
+    <p role="status" hidden>Chưa có thuật ngữ phù hợp. Hãy thử một từ ngắn hơn.</p>
+    <dl>
+      {terms.map(({name,definition,lesson}) => (
+        <div><dt>{name}</dt><dd>{definition}
+          {lesson && <a href={lesson.href}>Bài {lesson.index}: {lesson.data.title}</a>}
+        </dd></div>
+      ))}
+    </dl>
+  </section>
+</Site>
+<script>
+  import { normalize } from '../lib/course.mjs';
+  const query = document.querySelector<HTMLInputElement>('.glossary input')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('.glossary dl div')];
+  const empty = document.querySelector<HTMLElement>('.glossary [role="status"]')!;
+  query.addEventListener('input', () => {
+    const phrase = normalize(query.value);
+    rows.forEach(row => { row.hidden = !normalize(row.textContent ?? '').includes(phrase); });
+    empty.hidden = rows.some(row => !row.hidden);
+  });
+</script>

@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "title": "Máy tính từ bên trong",
+    "description": "Đi từ bit và byte đến CPU, bộ nhớ, hệ điều hành và dòng lệnh. Theo dấu một chương trình từ ổ đĩa tới lúc chạy."
+  },
+  {
+    "id": 2,
+    "title": "Những dòng Rust đầu tiên",
+    "description": "Dùng Cargo để chạy chương trình, chọn kiểu dữ liệu và biến một yêu cầu nhỏ thành các hàm có thể kiểm tra."
+  },
+  {
+    "id": 3,
+    "title": "Dữ liệu và quyền sở hữu",
+    "description": "Vẽ đường đi của dữ liệu qua stack, heap và hàm. Hiểu lúc nào giá trị được chuyển, sao chép hay mượn."
+  },
+  {
+    "id": 4,
+    "title": "Mô hình dữ liệu và xử lý lỗi",
+    "description": "Dùng struct, enum và match để mô tả trạng thái. Phân biệt một giá trị vắng mặt với một thao tác thất bại."
+  },
+  {
+    "id": 5,
+    "title": "Thiết kế mã dùng lại",
+    "description": "Từ trait, kiểu tổng quát và lifetime đến iterator, học cách chia sẻ hành vi mà vẫn nói rõ dữ liệu thuộc về ai."
+  },
+  {
+    "id": 6,
+    "title": "Từ thư viện tới công cụ CLI",
+    "description": "Chia chương trình thành mô-đun, kiểm thử logic và xử lý dữ liệu thật từ tệp hay dòng lệnh."
+  },
+  {
+    "id": 7,
+    "title": "Đồng thời và bất đồng bộ",
+    "description": "Khi nào nên dùng luồng, trao đổi thông điệp hay chờ tác vụ I/O? Lần theo thứ tự thực thi và cách chia sẻ trạng thái."
+  },
+  {
+    "id": 8,
+    "title": "Rust ở tầng hệ thống",
+    "description": "Khám phá bố trí bộ nhớ và ranh giới an toàn. Dùng phép đo và một dự án tổng hợp để kiểm chứng các lựa chọn thiết kế."
+  }
+]

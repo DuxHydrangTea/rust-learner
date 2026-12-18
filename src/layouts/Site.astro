@@ -1,0 +1,73 @@
+---
+import '@fontsource-variable/lora';
+import '@fontsource-variable/manrope';
+import '../styles/site.css';
+import Icon from '../components/Icon.astro';
+import { catalog } from '../lib/catalog';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const { lessons } = await catalog();
+const isGlossary = Astro.url.pathname.startsWith('/thuat-ngu');
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <title>{title} · Sổ tay Rust</title>
+    <script is:inline>
+      try { document.documentElement.dataset.theme = localStorage.getItem('rust:theme') || 'light'; } catch {}
+    </script>
+  </head>
+  <body id="dau-trang">
+    <a href="#noi-dung" class="skip">Đến nội dung chính</a>
+    <header class="topbar">
+      <div class="shell toolbar">
+        <a class="wordmark" href="/" aria-label="Sổ tay Rust, trang chủ">
+          <img src="/icon.svg" width="34" height="34" alt=""/><span>Sổ tay <b>Rust</b></span>
+        </a>
+        <nav class="primary" aria-label="Điều hướng chính">
+          <a href="/#lo-trinh" aria-current={!isGlossary ? 'location' : undefined}>Lộ trình</a>
+          <a href="/thuat-ngu/" aria-current={isGlossary ? 'page' : undefined}>Thuật ngữ</a>
+        </nav>
+        <div class="actions">
+          <button class="search-open" aria-label="Tìm bài học" aria-haspopup="dialog">
+            <Icon name="search" size={18}/><span>Tìm bài học</span><kbd>Ctrl K</kbd>
+          </button>
+          <button class="theme-toggle" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện sáng tối">
+            <Icon name="moon"/><Icon name="sun"/>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="noi-dung"><slot /></main>
+    <footer class="shell foot">
+      <a href="/" class="wordmark"><img src="/icon.svg" width="26" height="26" alt=""/><span>Sổ tay <b>Rust</b></span></a>
+      <a href="/thuat-ngu/">Tra cứu thuật ngữ</a>
+      <a class="to-top" href="#dau-trang">Về đầu trang <Icon name="up" size={16}/></a>
+    </footer>
+    <dialog id="search" aria-label="Tìm bài học">
+      <form method="dialog" class="search-bar">
+        <Icon name="search"/>
+        <input type="search" id="query" autocomplete="off" aria-label="Từ khóa" placeholder="Tìm theo tên bài, chủ đề…" />
+        <button aria-label="Đóng tìm kiếm" value="close"><Icon name="close"/></button>
+      </form>
+      <p class="search-count" role="status"></p>
+      <div class="results">
+        {lessons.map(lesson => (
+          <a href={lesson.href} data-id={lesson.id}>
+            <span class="mono">{lesson.index}</span>
+            <div><strong>{lesson.data.title}</strong><small>{lesson.data.description}</small></div>
+          </a>
+        ))}
+      </div>
+    </dialog>
+    <script>
+      import '../lib/site';
+    </script>
+  </body>
+</html>
